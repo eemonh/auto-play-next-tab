@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Auto Next Tab</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      width: 300px;
+      margin: 0;
+      padding: 14px 16px 16px;
+      background: #1f1f1f;
+      color: #f2f2f2;
+      font: 13px/1.4 system-ui, sans-serif;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+    }
+    label.row,
+    label.check,
+    .row.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .row.check {
+      justify-content: flex-start;
+    }
+    .row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: #2e7d32;
+      cursor: pointer;
+    }
+    .toggle {
+      padding-bottom: 12px;
+      border-bottom: 1px solid #3a3a3a;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+    }
+    .options.disabled {
+      opacity: 0.45;
+    }
+    .options.disabled .row {
+      cursor: default;
+    }
+    .row input[type="checkbox"]:disabled {
+      cursor: default;
+    }
+    .unit {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #bbb;
+      white-space: nowrap;
+    }
+    .unit.muted {
+      opacity: 0.45;
+    }
+    input[type="number"] {
+      width: 64px;
+      padding: 4px 6px;
+      border: 1px solid #4a4a4a;
+      border-radius: 6px;
+      background: #2b2b2b;
+      color: #f2f2f2;
+      font: inherit;
+      text-align: right;
+    }
+    input[type="number"]:focus {
+      outline: 2px solid #2e7d32;
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+    input[type="number"]:disabled {
+      cursor: default;
+    }
+    .hint {
+      margin: 10px 0 0;
+      color: #a5a5a5;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <h1>Auto Next Tab</h1>
+  <label class="row toggle" for="enabled">
+    <input type="checkbox" id="enabled" />
+    <span>Enabled</span>
+  </label>
+  <div class="options" id="options">
+    <label class="row check" for="autoFullscreen">
+      <input type="checkbox" id="autoFullscreen" />
+      <span>Auto-fullscreen video</span>
+    </label>
+    <label class="row" for="countdownSeconds">
+      <span>Countdown before closing</span>
+      <span class="unit">
+        <input type="number" id="countdownSeconds" min="1" max="60" step="1" />
+        s
+      </span>
+    </label>
+    <div class="row">
+      <label class="check" for="minDurationEnabled">
+        <input type="checkbox" id="minDurationEnabled" />
+        <span>Ignore videos shorter than</span>
+      </label>
+      <span class="unit" id="minDurationUnit">
+        <input type="number" id="minDuration" min="0" max="120" step="1" />
+        s
+      </span>
+    </div>
+  </div>
+  <p class="hint">
+    If the browser blocks native video fullscreen without a user gesture, the
+    window goes fullscreen and the player fills the screen; your first click or
+    key press switches to native video fullscreen. Esc exits.
+  </p>
+  <script src="popup.js"></script>
+</body>
+</html>

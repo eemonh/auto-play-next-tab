@@ -1,0 +1,97 @@
+(() => {
+  const DEFAULTS = {
+    enabled: true,
+    autoFullscreen: true,
+    countdownSeconds: 5,
+    minDuration: 5,
+    minDurationEnabled: true,
+  };
+  const RANGES = {
+    countdownSeconds: [1, 60],
+    minDuration: [0, 120],
+  };
+
+  const enabledEl = document.getElementById("enabled");
+  const autoFullscreenEl = document.getElementById("autoFullscreen");
+  const countdownEl = document.getElementById("countdownSeconds");
+  const minDurationEnabledEl = document.getElementById("minDurationEnabled");
+  const minDurationEl = document.getElementById("minDuration");
+  const minDurationUnitEl = document.getElementById("minDurationUnit");
+  const optionsEl = document.getElementById("options");
+
+  function clampNumber(value, [min, max], fallback) {
+    if (value === "" || value === null || value === undefined) {
+      return fallback;
+    }
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(n)));
+  }
+
+  function normalize(stored) {
+    return {
+      enabled: stored.enabled !== false,
+      autoFullscreen: stored.autoFullscreen !== false,
+      countdownSeconds: clampNumber(
+        stored.countdownSeconds,
+        RANGES.countdownSeconds,
+        DEFAULTS.countdownSeconds
+      ),
+      minDuration: clampNumber(
+        stored.minDuration,
+        RANGES.minDuration,
+        DEFAULTS.minDuration
+      ),
+      minDurationEnabled: stored.minDurationEnabled !== false,
+    };
+  }
+
+  function render(settings) {
+    enabledEl.checked = settings.enabled;
+    autoFullscreenEl.checked = settings.autoFullscreen;
+    countdownEl.value = settings.countdownSeconds;
+    minDurationEl.value = settings.minDuration;
+    minDurationEnabledEl.checked = settings.minDurationEnabled;
+
+    optionsEl.classList.toggle("disabled", !settings.enabled);
+    autoFullscreenEl.disabled = !settings.enabled;
+    countdownEl.disabled = !settings.enabled;
+    minDurationEnabledEl.disabled = !settings.enabled;
+    minDurationEl.disabled =
+      !settings.enabled || !settings.minDurationEnabled;
+    minDurationUnitEl.classList.toggle(
+      "muted",
+      settings.enabled && !settings.minDurationEnabled
+    );
+  }
+
+  async function save() {
+    const settings = normalize({
+      enabled: enabledEl.checked,
+      autoFullscreen: autoFullscreenEl.checked,
+      countdownSeconds: countdownEl.value,
+      minDuration: minDurationEl.value,
+      minDurationEnabled: minDurationEnabledEl.checked,
+    });
+    render(settings);
+    try {
+      await chrome.storage.local.set(settings);
+    } catch (e) {
+      console.error("Auto Next Tab: failed to save settings", e);
+    }
+  }
+
+  enabledEl.addEventListener("change", save);
+  autoFullscreenEl.addEventListener("change", save);
+  countdownEl.addEventListener("change", save);
+  minDurationEnabledEl.addEventListener("change", save);
+  minDurationEl.addEventListener("change", save);
+
+  chrome.storage.local
+    .get(DEFAULTS)
+    .then((stored) => render(normalize(stored)))
+    .catch((e) => {
+      console.error("Auto Next Tab: failed to load settings", e);
+      render(normalize({}));
+    });
+})();
