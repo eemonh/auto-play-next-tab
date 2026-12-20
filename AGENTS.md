@@ -4,10 +4,10 @@ Manifest V3 browser extension (Chrome/Edge + Firefox via `browser_specific_setti
 
 ## Architecture
 
-- `manifest.json` - MV3 config; declares both `service_worker` and `scripts` for Chrome/Firefox compatibility. `action` has `default_popup: popup.html` (not a click toggle) and no icons. Permissions: `storage`, `tabs`, `scripting`, plus `<all_urls>` host access for re-injection; no network access.
-- `background.js` - service worker. Orchestrates countdown, tab selection, closing, autoplay message, keeps the ON/OFF badge in sync via `chrome.storage.onChanged`, and re-injects `content.js` into existing tabs on install/update so reloading the unpacked extension doesn't leave stale tabs broken.
+- `manifest.json` - MV3 config; declares both `service_worker` and `scripts` for Chrome/Firefox compatibility. `action` has `default_popup: popup.html` (not a click toggle) and `default_icon`; `icons` declares 16/48/128 PNGs in `icons/` (generated from `icons/action-icon.svg`). `icon-off-*` PNGs from `icons/action-icon-off.svg` are the b/w paused variants. Permissions: `storage`, `tabs`, `scripting`, plus `<all_urls>` host access for re-injection; no network access.
+- `background.js` - service worker. Orchestrates countdown, tab selection, closing, autoplay message, keeps the colored/grayscale action icon and title in sync via `chrome.action.setIcon`/`setTitle` on install, startup and `chrome.storage.onChanged`, and re-injects `content.js` into existing tabs on install/update so reloading the unpacked extension doesn't leave stale tabs broken.
 - `content.js` - injected on `<all_urls>` in all frames at `document_start` (and via `scripting.executeScript` on reload; guarded by `globalThis.__autoNextTabLoaded`). Detects video end, renders the countdown UI (top frame only), plays video, and tries to fullscreen it.
-- `popup.html` / `popup.js` - toolbar settings panel. External JS only (MV3 CSP forbids inline scripts). Writes `chrome.storage.local` directly; no background round-trip.
+- `popup.html` / `popup.css` / `popup.js` - toolbar settings panel. External JS and CSS only (MV3 CSP forbids inline scripts); the inline SVG sprite supplies icons via `<use>`. Layout is a status header plus Playback/Timing groups, with the fullscreen explanation in `<details>`. `popup.css` holds the `light-dark()` token pairs so the popup follows the browser theme. `#options` is a `<fieldset>` whose `disabled` state dims and disables all settings at once. Writes `chrome.storage.local` directly; no background round-trip.
 
 ## Settings (`chrome.storage.local`)
 
@@ -38,7 +38,9 @@ Content script loads settings at startup and re-reads on `storage.onChanged`, so
 
 ## Gotchas
 
-- Content `send()` wraps `chrome.runtime.sendMessage` in try/catch and retries because it throws synchronously ("Extension context invalidated") after extension reload; `background.js` has no equivalent guard for its `tabs.sendMessage`/badge calls.
+- Content `send()` wraps `chrome.runtime.sendMessage` in try/catch and retries because it throws synchronously ("Extension context invalidated") after extension reload; `background.js` has no equivalent guard for its `tabs.sendMessage`/`chrome.action` calls.
 - `handling` Set in background prevents duplicate `switchAndClose` runs per tab; keep the `try/finally` delete when editing.
 - When a video itself (not a container) is the fullscreen element, the injected countdown overlay is not visible - a known limitation.
+- Visual tokens live in `popup.css` (`light-dark()` pairs: green "go" accent, amber countdown, red cancel). The `content.js` countdown overlay keeps hardcoded values because it can't use the popup stylesheet - keep them in sync with those hexes. The active/off icon PNGs use the green and desaturated palettes from `icons/action-icon*.svg`.
+- No ON/OFF badge text: state is the colored vs b/w action icon plus `chrome.action.setTitle` ("active" / "paused"), so it isn't carried by color alone. `chrome.action.setIcon` state is lost on browser restart, so `onStartup` must call `updateActionState()`.
 - `.gitattributes` enforces LF line endings.

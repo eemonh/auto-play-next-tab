@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Auto Next Tab — theme, icons and layout proposal</title>
+<style>
+  :root {
+    --paper: #f4f5f1;
+    --ink: #1b201b;
+    --ink-2: #525c53;
+    --rule: #d6dbd2;
+    --go: #227a3b;
+    --wait: #96620d;
+    --stop: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1120px; margin: 0 auto; padding: 36px 32px 72px; }
+  .masthead {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--ink);
+  }
+  .masthead h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  .masthead p { margin: 4px 0 0; color: var(--ink-2); font-size: 13px; }
+  .masthead .meta { color: var(--ink-2); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+  .masthead .meta b { display: block; color: var(--ink); font-weight: 600; font-size: 13px; }
+  section { padding-top: 36px; }
+  .sec-head {
+    display: grid; grid-template-columns: 48px 1fr; gap: 16px;
+    align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--rule);
+  }
+  .sec-head .n { color: var(--go); font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .sec-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
+  .sec-head p { margin: 0; color: var(--ink-2); font-size: 13px; }
+  .lede { margin: 16px 0 0; max-width: 74ch; color: var(--ink-2); }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  /* Demo controls (proposal page only, not product UI) */
+  .demo-controls { display: flex; flex-wrap: wrap; gap: 24px; margin: 20px 0 4px; align-items: center; }
+  .demo-controls .set { display: flex; align-items: center; gap: 8px; }
+  .demo-controls .lbl { color: var(--ink-2); font-size: 12px; margin-right: 4px; }
+  .demo-controls button {
+    font: inherit; font-size: 12px; padding: 5px 12px; cursor: pointer;
+    color: var(--ink-2); background: transparent; border: 1px solid var(--rule);
+    border-radius: 5px;
+  }
+  .demo-controls button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); background: #fff; }
+  .demo-controls button:focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+
+  .mocks { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; margin-top: 20px; }
+  .mock-frame { width: 340px; }
+  .mock-cap { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .mock-cap b { font-size: 13px; font-weight: 600; }
+  .mock-cap span { font-size: 11.5px; color: var(--ink-2); }
+  .mock-note { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+  .popup {
+    border: 1px solid #c9cec6; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 10px 24px rgba(0,0,0,.05);
+  }
+
+  /* BEFORE: faithful replica of the current popup.html */
+  .popup.before {
+    width: 300px; background: #1f1f1f; color: #f2f2f2;
+    font: 13px/1.4 system-ui, sans-serif; padding: 14px 16px 16px;
+  }
+  .popup.before h1 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+  .popup.before .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+  .popup.before .row.check { justify-content: flex-start; gap: 8px; }
+  .popup.before .check { display: flex; align-items: center; gap: 8px; }
+  .popup.before input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #2e7d32; }
+  .popup.before .toggle { padding-bottom: 12px; border-bottom: 1px solid #3a3a3a; margin-bottom: 6px; font-weight: 600; }
+  .popup.before .unit { display: inline-flex; align-items: center; gap: 6px; color: #bbb; white-space: nowrap; }
+  .popup.before input[type="number"] {
+    width: 64px; padding: 4px 6px; border: 1px solid #4a4a4a; border-radius: 6px;
+    background: #2b2b2b; color: #f2f2f2; font: inherit; text-align: right;
+  }
+  .popup.before .hint { margin: 10px 0 0; color: #a5a5a5; font-size: 11.5px; line-height: 1.45; }
+
+  /* AFTER: proposed popup, token-driven so both schemes share one layout */
+  .popup.after {
+    --surface: #121713;
+    --surface-2: #1a211b;
+    --line: #2c352d;
+    --line-strong: #5b6b5e;
+    --text: #eef2ec;
+    --text-2: #a9b3a8;
+    --go: #7fd694;
+    --wait: #e5b45c;
+    --off: #6b746d;
+    width: 320px; background: var(--surface); color: var(--text);
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 16px;
+  }
+  .popup.after[data-scheme="light"] {
+    --surface: #f6f8f4; --surface-2: #e9eee7; --line: #d7ddd4;
+    --line-strong: #7f8c80; --text: #171c17; --text-2: #4d574e;
+    --go: #227a3b; --wait: #96620d; --off: #6b746d;
+  }
+  .p-head { display: flex; align-items: center; gap: 10px; padding-bottom: 16px; }
+  .p-mark {
+    width: 32px; height: 32px; flex: none; display: grid; place-items: center;
+    border-radius: 7px; background: var(--go); color: var(--surface);
+  }
+  .p-mark svg { width: 20px; height: 20px; }
+  .p-title { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .p-title strong { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .p-status { font-size: 11.5px; color: var(--text-2); }
+  .p-group { margin-top: 16px; }
+  .p-group h2 {
+    margin: 0 0 4px; font-size: 11.5px; font-weight: 600;
+    color: var(--text-2); letter-spacing: 0;
+  }
+  .p-row {
+    min-height: 44px; display: flex; align-items: center; gap: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .p-row .ico { width: 16px; height: 16px; flex: none; color: var(--text-2); }
+  .p-row .name { flex: 1; min-width: 0; }
+  .p-num { width: 76px; flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .p-num input {
+    width: 52px; height: 28px; padding: 4px 6px; text-align: right;
+    font: inherit; font-variant-numeric: tabular-nums;
+    color: var(--text); background: var(--surface-2);
+    border: 1px solid var(--line-strong); border-radius: 6px;
+  }
+  .p-num input:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+  .p-num .unit { width: 10px; color: var(--text-2); font-size: 11.5px; }
+  .sw { position: relative; display: inline-flex; flex: none; cursor: pointer; }
+  .sw input { position: absolute; inset: 0; width: 36px; height: 20px; margin: 0; opacity: 0; cursor: pointer; }
+  .sw-track {
+    display: block; width: 36px; height: 20px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--line-strong);
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .sw-knob {
+    display: block; width: 14px; height: 14px; margin: 2px; border-radius: 50%;
+    background: var(--text-2); transition: transform .15s ease, background .15s ease;
+  }
+  .sw input:checked + .sw-track { background: var(--go); border-color: var(--go); }
+  .sw input:checked + .sw-track .sw-knob { transform: translateX(16px); background: var(--surface); }
+  .sw input:focus-visible + .sw-track { outline: 3px solid var(--go); outline-offset: 3px; }
+  .p-off { opacity: .45; }
+  .p-note { margin-top: 16px; border-top: 1px solid var(--line); }
+  .p-note summary {
+    min-height: 36px; display: flex; align-items: center; gap: 8px;
+    cursor: pointer; color: var(--text-2); font-size: 11.5px; list-style: none;
+  }
+  .p-note summary::-webkit-details-marker { display: none; }
+  .p-note summary .ico { width: 14px; height: 14px; flex: none; }
+  .p-note summary .chev { margin-inline-start: auto; transition: transform .15s ease; }
+  .p-note[open] summary .chev { transform: rotate(90deg); }
+  .p-note p { margin: 0 0 8px; font-size: 11.5px; line-height: 1.5; color: var(--text-2); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Tokens */
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; margin-top: 20px; }
+  .minor-h { margin: 0 0 8px; font-size: 12px; font-weight: 600; }
+  .sw-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 6px 0; border-top: 1px solid var(--rule); font-size: 12.5px;
+  }
+  .chip { width: 26px; height: 26px; flex: none; border: 1px solid rgba(0,0,0,.14); border-radius: 4px; }
+  .sw-row .role { flex: 1; }
+  .sw-row .role em { display: block; color: var(--ink-2); font-size: 11.5px; font-style: normal; }
+  .sw-row code { color: var(--ink-2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .spec { font-size: 12.5px; color: var(--ink-2); }
+  .spec dl { margin: 0; display: grid; grid-template-columns: 96px 1fr; gap: 0 12px; }
+  .spec dt { padding: 6px 0; border-top: 1px solid var(--rule); color: var(--ink); font-weight: 600; }
+  .spec dd { padding: 6px 0; margin: 0; border-top: 1px solid var(--rule); }
+  .spec code { color: var(--ink); font-size: 11.5px; }
+
+  /* Icon sheet */
+  .icon-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 0;
+    margin-top: 20px; border-top: 1px solid var(--rule);
+  }
+  .glyph { padding: 16px 8px; border-bottom: 1px solid var(--rule); text-align: center; }
+  .glyph svg { width: 24px; height: 24px; color: var(--ink); }
+  .glyph span { display: block; margin-top: 8px; font-size: 11.5px; color: var(--ink-2); }
+  .action-row { display: flex; align-items: flex-end; gap: 32px; margin-top: 24px; flex-wrap: wrap; }
+  .action-item { text-align: center; }
+  .action-item .art { display: grid; place-items: center; }
+  .action-item svg { display: block; }
+  .action-item span { display: block; margin-top: 8px; font-size: 11.5px; color: var(--ink-2); }
+  .badge-row { display: flex; gap: 16px; align-items: center; margin-top: 20px; font-size: 12.5px; color: var(--ink-2); }
+  .badge {
+    display: inline-grid; place-items: center; min-width: 22px; height: 14px; padding: 0 3px;
+    border-radius: 3px; color: #fff; font-size: 9px; font-weight: 700; letter-spacing: .03em;
+  }
+  .badge.on { background: #2e7d32; }
+  .badge.off { background: #6b746d; }
+
+  /* Change plan */
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12.5px; }
+  th, td { text-align: left; padding: 10px 12px 10px 0; border-top: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; font-size: 11.5px; }
+  td:first-child { width: 150px; color: var(--ink); font-weight: 600; }
+  td:nth-child(2) { width: 46%; }
+  td:last-child { color: var(--ink-2); }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  .phases { margin: 20px 0 0; padding: 0; list-style: none; }
+  .phases li {
+    display: grid; grid-template-columns: 24px 1fr; gap: 12px;
+    padding: 10px 0; border-top: 1px solid var(--rule); font-size: 13px;
+  }
+  .phases b { color: var(--go); font-variant-numeric: tabular-nums; }
+  .phases span { color: var(--ink-2); }
+  .caveat { margin-top: 20px; padding: 12px 16px; border-left: 2px solid var(--wait); background: #eceee7; font-size: 12.5px; color: var(--ink-2); }
+  .caveat strong { color: var(--ink); }
+  footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 11.5px; color: var(--ink-2); }
+  @media (max-width: 860px) {
+    .cols { grid-template-columns: 1fr; gap: 28px; }
+    .icon-grid { grid-template-columns: repeat(3, 1fr); }
+    .page { padding: 24px 20px 48px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-brand" viewBox="0 0 24 24">
+      <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h9A1.5 1.5 0 0 1 15 7.5V9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+      <rect x="7" y="9" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/>
+      <path d="m12.5 12.3 4.2 2.7-4.2 2.7z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/>
+      </g>
+    </symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 2h6M18.5 5.5l1.5-1.5"/>
+      </g>
+    </symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24">
+      <path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>
+      </g>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <header class="masthead">
+    <div>
+      <h1>Auto Next Tab</h1>
+      <p>Theme, icons and layout proposal for the toolbar popup</p>
+    </div>
+    <div class="meta"><b>Recommended direction: "Advance"</b>v1.7.0 · Configure surface · 320px popup</div>
+  </header>
+
+  <main>
+    <section>
+      <div class="sec-head">
+        <span class="n">01</span>
+        <div><h2>Popup layout</h2><p>Same controls, fewer decisions to read</p></div>
+      </div>
+      <p class="lede">The current popup is a single undifferentiated list: a plain <strong>Enabled</strong> checkbox, four rows of native checkboxes and number fields, and a permanent paragraph of explanation. The proposal keeps every setting and the existing save logic, but groups them by consequence, makes the ON/OFF state a header switch that mirrors the badge, and moves the fullscreen explanation into a native disclosure. Row height becomes a real <strong>44px</strong> hit area, and numeric values align in one right-hand column.</p>
+      <div class="demo-controls">
+        <div class="set"><span class="lbl">Scheme</span><button type="button" data-scheme="dark" aria-pressed="true">Dark</button><button type="button" data-scheme="light" aria-pressed="false">Light</button></div>
+        <div class="set"><span class="lbl">State</span><button type="button" data-state="on" aria-pressed="true">Active</button><button type="button" data-state="off" aria-pressed="false">Paused</button></div>
+      </div>
+      <div class="mocks">
+        <div class="mock-frame">
+          <div class="mock-cap"><b>Current</b><span>300px · 5 rows · dark only</span></div>
+          <div class="popup before">
+            <h1>Auto Next Tab</h1>
+            <label class="row toggle" for="b-enabled"><input type="checkbox" id="b-enabled" checked /><span>Enabled</span></label>
+            <div class="options">
+              <label class="row check" for="b-fs"><input type="checkbox" id="b-fs" checked /><span>Auto-fullscreen video</span></label>
+              <label class="row" for="b-count"><span>Countdown before closing</span><span class="unit"><input type="number" id="b-count" value="5" /> s</span></label>
+              <div class="row">
+                <label class="check" for="b-min"><input type="checkbox" id="b-min" checked /><span>Ignore videos shorter than</span></label>
+                <span class="unit"><input type="number" id="b-min-v" value="5" /> s</span>
+              </div>
+            </div>
+            <p class="hint">If the browser blocks native video fullscreen without a user gesture, the window goes fullscreen and the player fills the screen; your first click or key press switches to native video fullscreen. Esc exits.</p>
+          </div>
+          <p class="mock-note">Status is a setting among settings. The hint consumes roughly a quarter of the panel on every open, and the two number fields do not align.</p>
+        </div>
+        <div class="mock-frame">
+          <div class="mock-cap"><b>Proposed</b><span>320px · grouped · dark/light</span></div>
+          <div class="popup after" id="afterPopup" data-scheme="dark">
+            <header class="p-head">
+              <span class="p-mark"><svg aria-hidden="true"><use href="#i-brand"/></svg></span>
+              <span class="p-title"><strong>Auto Next Tab</strong><span class="p-status" id="statusText">Watching for video end</span></span>
+              <label class="sw">
+                <input type="checkbox" id="master" checked aria-label="Enabled" />
+                <span class="sw-track"><span class="sw-knob"></span></span>
+              </label>
+            </header>
+            <div id="opts">
+              <section class="p-group">
+                <h2>Playback</h2>
+                <div class="p-row">
+                  <svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg>
+                  <span class="name" id="lbl-fs">Auto-fullscreen video</span>
+                  <label class="sw"><input type="checkbox" checked aria-labelledby="lbl-fs"/><span class="sw-track"><span class="sw-knob"></span></span></label>
+                </div>
+              </section>
+              <section class="p-group">
+                <h2>Timing</h2>
+                <div class="p-row">
+                  <svg class="ico" aria-hidden="true"><use href="#i-timer"/></svg>
+                  <span class="name" id="lbl-count">Countdown before closing</span>
+                  <span class="p-num"><input type="number" aria-labelledby="lbl-count" min="1" max="60" value="5"/><span class="unit">s</span></span>
+                </div>
+                <div class="p-row">
+                  <svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg>
+                  <span class="name" id="lbl-min">Ignore videos under</span>
+                  <label class="sw"><input type="checkbox" checked aria-labelledby="lbl-min"/><span class="sw-track"><span class="sw-knob"></span></span></label>
+                  <span class="p-num"><input type="number" aria-labelledby="lbl-min" min="0" max="120" value="5"/><span class="unit">s</span></span>
+                </div>
+              </section>
+            </div>
+            <details class="p-note">
+              <summary><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Fullscreen fallback<svg class="ico chev" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+              <p>If the browser blocks native video fullscreen without a user gesture, the window goes fullscreen and the player fills the screen. Your first click or key press switches to native video fullscreen. Esc exits.</p>
+            </details>
+          </div>
+          <p class="mock-note">Switch uses a native checkbox with <code>appearance: none</code>, so keyboard, label and screen-reader semantics stay intact. Icons are decorative (<code>aria-hidden</code>); labels stay visible text.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <span class="n">02</span>
+        <div><h2>Theme tokens</h2><p>One "go" accent, three state colors, tinted neutrals</p></div>
+      </div>
+      <p class="lede">Whisper commitment: near-neutral surfaces, one green role color that means <strong>advance/active</strong>, amber for the waiting countdown, red reserved for cancel. The green ties to the existing ON badge; no blue-violet gradient, no glass, no glow. Neutrals carry a trace of green chroma, and the accent never carries white text (<strong>1.55:1</strong>, would fail) — it carries dark knobs and dark marks instead.</p>
+      <div class="cols">
+        <div>
+          <p class="minor-h">Dark palette (default)</p>
+          <div class="sw-row"><span class="chip" style="background:#121713"></span><span class="role">Surface<em>Panel background</em></span><code>#121713</code></div>
+          <div class="sw-row"><span class="chip" style="background:#1a211b"></span><span class="role">Raised<em>Input fill, off switch track</em></span><code>#1a211b</code></div>
+          <div class="sw-row"><span class="chip" style="background:#2c352d"></span><span class="role">Line<em>Dividers, decorative</em></span><code>#2c352d</code></div>
+          <div class="sw-row"><span class="chip" style="background:#5b6b5e"></span><span class="role">Line strong<em>Input boundary, 3.2:1</em></span><code>#5b6b5e</code></div>
+          <div class="sw-row"><span class="chip" style="background:#eef2ec"></span><span class="role">Text<em>16.0:1 on surface</em></span><code>#eef2ec</code></div>
+          <div class="sw-row"><span class="chip" style="background:#a9b3a8"></span><span class="role">Muted<em>8.4:1 on surface</em></span><code>#a9b3a8</code></div>
+          <div class="sw-row"><span class="chip" style="background:#7fd694"></span><span class="role">Go<em>Active, focus, 10.3:1</em></span><code>#7fd694</code></div>
+          <div class="sw-row"><span class="chip" style="background:#e5b45c"></span><span class="role">Wait<em>Countdown number, 9.5:1</em></span><code>#e5b45c</code></div>
+          <div class="sw-row"><span class="chip" style="background:#e53935"></span><span class="role">Stop<em>Cancel only, unchanged</em></span><code>#e53935</code></div>
+          <div class="sw-row"><span class="chip" style="background:#6b746d"></span><span class="role">Off<em>Badge background</em></span><code>#6b746d</code></div>
+        </div>
+        <div class="spec">
+          <p class="minor-h">System</p>
+          <dl>
+            <dt>Type</dt><dd>System UI stack. 15px/600 title, 13px row labels, 11.5px status, group and hint text. No display face.</dd>
+            <dt>Numbers</dt><dd><code>font-variant-numeric: tabular-nums</code>, right-aligned in a fixed 76px column.</dd>
+            <dt>Spacing</dt><dd>4px micro gaps, 16px panel padding and group breaks. 44px minimum row hit area.</dd>
+            <dt>Radius</dt><dd>10px panel, 6px input, 10px switch track only. Different per role, not one global value.</dd>
+            <dt>Scheme</dt><dd><code>color-scheme: light dark</code> with <code>light-dark()</code> token pairs, so the popup follows the browser theme with no new setting or JS.</dd>
+            <dt>Light</dt><dd><code>#f6f8f4</code> surface, <code>#171c17</code> text, <code>#227a3b</code> go (5.0:1), <code>#7f8c80</code> input boundary (3.3:1).</dd>
+            <dt>Focus</dt><dd>2&ndash;3px accent outline with offset on every control; never <code>outline: none</code> alone.</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <span class="n">03</span>
+        <div><h2>Icons</h2><p>One set, one stroke weight, real files at exact sizes</p></div>
+      </div>
+      <p class="lede">Six 24-grid outline glyphs, 1.75px stroke, round joins, <code>currentColor</code>, shipped as an inline SVG sprite with <code>&lt;use&gt;</code> so no extra requests or CSP exceptions are needed. The toolbar mark is the same idea rendered as real PNGs from one SVG source: two overlapping tab frames with a play triangle, simplified at 16px where detail would turn to mud.</p>
+      <div class="icon-grid">
+        <div class="glyph"><svg aria-hidden="true"><use href="#i-brand"/></svg><span>brand</span></div>
+        <div class="glyph"><svg aria-hidden="true"><use href="#i-expand"/></svg><span>expand</span></div>
+        <div class="glyph"><svg aria-hidden="true"><use href="#i-timer"/></svg><span>timer</span></div>
+        <div class="glyph"><svg aria-hidden="true"><use href="#i-filter"/></svg><span>filter</span></div>
+        <div class="glyph"><svg aria-hidden="true"><use href="#i-info"/></svg><span>info</span></div>
+        <div class="glyph"><svg aria-hidden="true"><use href="#i-chevron"/></svg><span>chevron</span></div>
+      </div>
+      <div class="action-row">
+        <div class="action-item"><div class="art"><svg width="128" height="128" viewBox="0 0 128 128" aria-label="128px action icon"><rect width="128" height="128" rx="28" fill="#121713"/><path d="M18 42a8 8 0 0 1 8-8h50a8 8 0 0 1 8 8v8" fill="none" stroke="#7fd694" stroke-width="6" stroke-linecap="round"/><rect x="36" y="50" width="76" height="60" rx="12" fill="none" stroke="#eef2ec" stroke-width="6"/><path d="m66 65 27 17-27 17z" fill="#7fd694"/></svg></div><span>icon-128.png · store</span></div>
+        <div class="action-item"><div class="art"><svg width="48" height="48" viewBox="0 0 128 128" aria-label="48px action icon"><rect width="128" height="128" rx="28" fill="#121713"/><path d="M18 42a8 8 0 0 1 8-8h50a8 8 0 0 1 8 8v8" fill="none" stroke="#7fd694" stroke-width="7" stroke-linecap="round"/><rect x="36" y="50" width="76" height="60" rx="12" fill="none" stroke="#eef2ec" stroke-width="7"/><path d="m66 65 27 17-27 17z" fill="#7fd694"/></svg></div><span>icon-48.png · management</span></div>
+        <div class="action-item"><div class="art"><svg width="16" height="16" viewBox="0 0 16 16" aria-label="16px simplified action icon"><rect width="16" height="16" rx="3" fill="#121713"/><path d="m6 3.5 6 4.5-6 4.5z" fill="#7fd694"/></svg></div><span>icon-16.png · toolbar</span></div>
+      </div>
+      <div class="badge-row"><span class="badge on">ON</span><span class="badge off">OFF</span><span>Keep the ON/OFF badge text from <code>updateBadge()</code>; align its colors to the tokens (<code>#2e7d32</code> / <code>#6b746d</code>). White on the dark ON green is 5.1:1.</span></div>
+      <div class="caveat"><strong>MV3 rule:</strong> the manifest currently declares no icons, so Chrome shows a puzzle piece. Declaring <code>icons</code> and <code>action.default_icon</code> means each referenced file must exist at exactly 16×16, 48×48 and 128×128. Generate them from one source rather than reusing one PNG at every size.</div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <span class="n">04</span>
+        <div><h2>Change plan</h2><p>What each file would gain, and what stays untouched</p></div>
+      </div>
+      <table>
+        <thead><tr><th>File</th><th>Change</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>popup.css <span style="font-weight:400;color:var(--ink-2)">(new)</span></td><td>Token block, layout, switch styling, light/dark pairs, responsive guard.</td><td>External stylesheet is fine under MV3 CSP; keeps popup.html readable.</td></tr>
+          <tr><td>popup.html</td><td>Header with brand mark + status switch; two named groups; inline SVG sprite; <code>&lt;details&gt;</code> fallback note.</td><td>Same five input IDs, so <code>popup.js</code> keeps working.</td></tr>
+          <tr><td>popup.js</td><td>Replace per-element <code>.disabled</code> toggling with one <code>fieldset[disabled]</code>; update the status line.</td><td>Defaults and 1&ndash;60 / 0&ndash;120 clamps stay as they are.</td></tr>
+          <tr><td>manifest.json</td><td>Add <code>icons</code> and <code>action.default_icon</code>; keep <code>default_popup</code>.</td><td>Do not reintroduce <code>action.onClicked</code> — the popup owns the click.</td></tr>
+          <tr><td>icons/*.png</td><td>Three real PNGs from a single SVG source, plus optionally the source SVG.</td><td>No runtime canvas or data URL needed for static icons.</td></tr>
+          <tr><td>background.js</td><td>Align <code>updateBadge()</code> colors to the token values.</td><td>Badge ON/OFF text and <code>storage.onChanged</code> sync unchanged.</td></tr>
+          <tr><td>content.js</td><td>Match the countdown overlay to the state vocabulary: amber numeral, green heading, red cancel only.</td><td>Injected into arbitrary pages, so it keeps hardcoded values; it cannot use popup CSS tokens.</td></tr>
+        </tbody>
+      </table>
+      <ol class="phases">
+        <li><b>1</b><div>Layout and theme: <span>popup.css, popup.html, popup.js. Highest visual payoff, zero new permissions, no behavior change.</span></div></li>
+        <li><b>2</b><div>Icons and badge: <span>generate the three PNGs, wire the manifest, align badge colors. Requires reloading the unpacked extension.</span></div></li>
+        <li><b>3</b><div>Consistency pass: <span>countdown overlay colors and focus/contrast verification across dark, light, active and paused states.</span></div></li>
+      </ol>
+      <div class="caveat"><strong>Open choice:</strong> the accent can stay the current green family (recommended, already means "go" in the badge) or switch to amber <code>#e5b45c</code> / <code>#96620d</code> for a warmer playhead feel. Everything else in the proposal is accent-independent. Also worth deciding whether to add a paused/greyscale action icon via <code>chrome.action.setIcon</code> later; the badge text already carries that state, so it is not needed now.</div>
+    </section>
+  </main>
+  <footer>Implemented: the extension files now match the proposed mockup, with the short-video label shortened to "Ignore videos under" so the row stays on one line. Interactive scheme and state buttons apply to the "Proposed" mockup; guidance from Modern Web Guidance (switch, icons, browser UI theming) informed the control choices.</footer>
+</div>
+
+<script>
+  const popup = document.getElementById("afterPopup");
+  const master = document.getElementById("master");
+  const status = document.getElementById("statusText");
+  const opts = document.getElementById("opts");
+
+  function applyState(on) {
+    master.checked = on;
+    status.textContent = on ? "Watching for video end" : "Paused, tabs stay put";
+    opts.classList.toggle("p-off", !on);
+    opts.querySelectorAll("input").forEach((el) => { el.disabled = !on; });
+    document.querySelectorAll("[data-state]").forEach((b) => {
+      b.setAttribute("aria-pressed", String((b.dataset.state === "on") === on));
+    });
+  }
+
+  master.addEventListener("change", () => applyState(master.checked));
+  document.querySelectorAll("[data-state]").forEach((b) => {
+    b.addEventListener("click", () => applyState(b.dataset.state === "on"));
+  });
+  document.querySelectorAll("[data-scheme]").forEach((b) => {
+    b.addEventListener("click", () => {
+      popup.dataset.scheme = b.dataset.scheme;
+      document.querySelectorAll("[data-scheme]").forEach((x) => {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+    });
+  });
+  applyState(true);
+</script>
+</body>
+</html>

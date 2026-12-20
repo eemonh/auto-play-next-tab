@@ -1,24 +1,38 @@
 const handling = new Set();
 
+const ACTIVE_ICONS = {
+  16: "icons/icon-16.png",
+  48: "icons/icon-48.png",
+  128: "icons/icon-128.png",
+};
+const OFF_ICONS = {
+  16: "icons/icon-off-16.png",
+  48: "icons/icon-off-48.png",
+  128: "icons/icon-off-128.png",
+};
+
 async function isEnabled() {
   const { enabled = true } = await chrome.storage.local.get("enabled");
   return enabled;
 }
 
-async function updateBadge() {
+async function updateActionState() {
   const on = await isEnabled();
-  chrome.action.setBadgeText({ text: on ? "ON" : "OFF" });
-  chrome.action.setBadgeBackgroundColor({ color: on ? "#2e7d32" : "#777777" });
+  chrome.action.setIcon({ path: on ? ACTIVE_ICONS : OFF_ICONS });
+  chrome.action.setTitle({
+    title: on ? "Auto Next Tab: active" : "Auto Next Tab: paused",
+  });
+  chrome.action.setBadgeText({ text: "" });
 }
 
 chrome.runtime.onInstalled.addListener((details) => {
-  updateBadge();
+  updateActionState();
   // Existing tabs keep stale content scripts after a reload/update; re-inject.
   if (details.reason === "install" || details.reason === "update") {
     injectIntoOpenTabs();
   }
 });
-chrome.runtime.onStartup.addListener(updateBadge);
+chrome.runtime.onStartup.addListener(updateActionState);
 
 // Re-inject content.js into already-open tabs. content.js guards against
 // duplicate injection in the same isolated world.
@@ -38,10 +52,10 @@ async function injectIntoOpenTabs() {
   }
 }
 
-// The popup writes `enabled` directly; keep the badge in sync.
+// The popup writes `enabled` directly; keep the icon and title in sync.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local" || !changes.enabled) return;
-  updateBadge();
+  updateActionState();
   if (changes.enabled.newValue === false) restoreFullscreenWindows();
 });
 

@@ -18,6 +18,7 @@
   const minDurationEl = document.getElementById("minDuration");
   const minDurationUnitEl = document.getElementById("minDurationUnit");
   const optionsEl = document.getElementById("options");
+  const statusEl = document.getElementById("status");
 
   function clampNumber(value, [min, max], fallback) {
     if (value === "" || value === null || value === undefined) {
@@ -53,10 +54,10 @@
     minDurationEl.value = settings.minDuration;
     minDurationEnabledEl.checked = settings.minDurationEnabled;
 
-    optionsEl.classList.toggle("disabled", !settings.enabled);
-    autoFullscreenEl.disabled = !settings.enabled;
-    countdownEl.disabled = !settings.enabled;
-    minDurationEnabledEl.disabled = !settings.enabled;
+    statusEl.textContent = settings.enabled
+      ? "Watching for video end"
+      : "Paused, tabs stay put";
+    optionsEl.disabled = !settings.enabled;
     minDurationEl.disabled =
       !settings.enabled || !settings.minDurationEnabled;
     minDurationUnitEl.classList.toggle(
@@ -87,11 +88,13 @@
   minDurationEnabledEl.addEventListener("change", save);
   minDurationEl.addEventListener("change", save);
 
-  chrome.storage.local
-    .get(DEFAULTS)
-    .then((stored) => render(normalize(stored)))
-    .catch((e) => {
+  (async () => {
+    try {
+      const stored = await chrome.storage.local.get(DEFAULTS);
+      render(normalize(stored));
+    } catch (e) {
       console.error("Auto Next Tab: failed to load settings", e);
       render(normalize({}));
-    });
+    }
+  })();
 })();

@@ -1,0 +1,10 @@
+{
+  "tasteLearning": true,
+  "permissions": {
+    "allow": [
+      "artifact_publish"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

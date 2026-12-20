@@ -4,136 +4,101 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Auto Next Tab</title>
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body {
-      width: 300px;
-      margin: 0;
-      padding: 14px 16px 16px;
-      background: #1f1f1f;
-      color: #f2f2f2;
-      font: 13px/1.4 system-ui, sans-serif;
-    }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 15px;
-      font-weight: 600;
-    }
-    .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 6px 0;
-    }
-    label.row,
-    label.check,
-    .row.check {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .row.check {
-      justify-content: flex-start;
-    }
-    .row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      accent-color: #2e7d32;
-      cursor: pointer;
-    }
-    .toggle {
-      padding-bottom: 12px;
-      border-bottom: 1px solid #3a3a3a;
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-    .options {
-      display: flex;
-      flex-direction: column;
-    }
-    .options.disabled {
-      opacity: 0.45;
-    }
-    .options.disabled .row {
-      cursor: default;
-    }
-    .row input[type="checkbox"]:disabled {
-      cursor: default;
-    }
-    .unit {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #bbb;
-      white-space: nowrap;
-    }
-    .unit.muted {
-      opacity: 0.45;
-    }
-    input[type="number"] {
-      width: 64px;
-      padding: 4px 6px;
-      border: 1px solid #4a4a4a;
-      border-radius: 6px;
-      background: #2b2b2b;
-      color: #f2f2f2;
-      font: inherit;
-      text-align: right;
-    }
-    input[type="number"]:focus {
-      outline: 2px solid #2e7d32;
-      outline-offset: 1px;
-      border-color: transparent;
-    }
-    input[type="number"]:disabled {
-      cursor: default;
-    }
-    .hint {
-      margin: 10px 0 0;
-      color: #a5a5a5;
-      font-size: 11.5px;
-      line-height: 1.45;
-    }
-  </style>
+  <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <h1>Auto Next Tab</h1>
-  <label class="row toggle" for="enabled">
-    <input type="checkbox" id="enabled" />
-    <span>Enabled</span>
-  </label>
-  <div class="options" id="options">
-    <label class="row check" for="autoFullscreen">
-      <input type="checkbox" id="autoFullscreen" />
-      <span>Auto-fullscreen video</span>
+  <header class="p-head">
+    <span class="p-mark"><svg aria-hidden="true"><use href="#i-brand" /></svg></span>
+    <span class="p-title">
+      <strong>Auto Next Tab</strong>
+      <span class="p-status" id="status">Watching for video end</span>
+    </span>
+    <label class="sw">
+      <input type="checkbox" id="enabled" aria-label="Enabled" />
+      <span class="sw-track"><span class="sw-knob"></span></span>
     </label>
-    <label class="row" for="countdownSeconds">
-      <span>Countdown before closing</span>
-      <span class="unit">
-        <input type="number" id="countdownSeconds" min="1" max="60" step="1" />
-        s
-      </span>
-    </label>
-    <div class="row">
-      <label class="check" for="minDurationEnabled">
-        <input type="checkbox" id="minDurationEnabled" />
-        <span>Ignore videos shorter than</span>
-      </label>
-      <span class="unit" id="minDurationUnit">
-        <input type="number" id="minDuration" min="0" max="120" step="1" />
-        s
-      </span>
-    </div>
-  </div>
-  <p class="hint">
-    If the browser blocks native video fullscreen without a user gesture, the
-    window goes fullscreen and the player fills the screen; your first click or
-    key press switches to native video fullscreen. Esc exits.
-  </p>
+  </header>
+
+  <fieldset class="options" id="options">
+    <section class="p-group">
+      <h2>Playback</h2>
+      <div class="p-row">
+        <svg class="ico" aria-hidden="true"><use href="#i-expand" /></svg>
+        <label class="name" for="autoFullscreen" id="label-autoFullscreen">Auto-fullscreen video</label>
+        <label class="sw">
+          <input type="checkbox" id="autoFullscreen" aria-labelledby="label-autoFullscreen" />
+          <span class="sw-track"><span class="sw-knob"></span></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="p-group">
+      <h2>Timing</h2>
+      <div class="p-row">
+        <svg class="ico" aria-hidden="true"><use href="#i-timer" /></svg>
+        <label class="name" for="countdownSeconds">Countdown before closing</label>
+        <span class="p-num">
+          <input type="number" id="countdownSeconds" min="1" max="60" step="1" />
+          <span class="unit">s</span>
+        </span>
+      </div>
+      <div class="p-row">
+        <svg class="ico" aria-hidden="true"><use href="#i-filter" /></svg>
+        <label class="name" for="minDurationEnabled" id="label-minDurationEnabled">Ignore videos under</label>
+        <label class="sw">
+          <input type="checkbox" id="minDurationEnabled" aria-labelledby="label-minDurationEnabled" />
+          <span class="sw-track"><span class="sw-knob"></span></span>
+        </label>
+        <span class="p-num" id="minDurationUnit">
+          <input type="number" id="minDuration" min="0" max="120" step="1" aria-label="Minimum duration in seconds" />
+          <span class="unit">s</span>
+        </span>
+      </div>
+    </section>
+  </fieldset>
+
+  <details class="p-note">
+    <summary>
+      <svg class="ico" aria-hidden="true"><use href="#i-info" /></svg>
+      Fullscreen fallback
+      <svg class="ico chev" aria-hidden="true"><use href="#i-chevron" /></svg>
+    </summary>
+    <p>
+      If the browser blocks native video fullscreen without a user gesture, the
+      window goes fullscreen and the player fills the screen. Your first click or
+      key press switches to native video fullscreen. Esc exits.
+    </p>
+  </details>
+
+  <svg width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-brand" viewBox="0 0 24 24">
+        <path d="M5 5.5 15 12 5 18.5z" fill="currentColor" />
+        <rect x="16.5" y="5" width="2.5" height="14" rx="1" fill="currentColor" />
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4" />
+        </g>
+      </symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8" /><path d="M12 13V9M9 2h6M18.5 5.5l1.5-1.5" />
+        </g>
+      </symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24">
+        <path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5h.01" />
+        </g>
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+    </defs>
+  </svg>
   <script src="popup.js"></script>
 </body>
 </html>

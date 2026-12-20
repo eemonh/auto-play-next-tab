@@ -3,6 +3,12 @@
   "name": "Auto Next Tab",
   "version": "1.7.0",
   "description": "When a video ends, close its tab, jump to the next tab and start playing the video there.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1dTzf/lmiVsHJFPJPKUt892oaa42ZtDnL2J/nCuGG62mACvnT+gP8m+JV0svUsBc6brNMjivBkZJj89OWxLRLAxKEJmGo2ggeN0l/gpCKiaop6Nm/IoMDYSNSXkZ6fg+Kf9FfKdkwgb9uwPIvPymhbO6FlQnmvS1TNvbhheU6rm8oBz67FFxZB/oZTDPhD6SLuHlAGMqbCogOreKM1qhlbjqcBMI7+4So0agj6U30pp1DvDib48a1XlDLl+Gdy9L12+CXajBMECRqYin89n2RPhWWi+GzwEOFlbobY+LAgHd0/IxC+Ib8yTVKOvBA2IUWfY63SUbH9JJy+5JOR+ltQIDAQAB",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": ["tabs", "storage", "scripting"],
   "host_permissions": ["<all_urls>"],
   "background": {
@@ -19,7 +25,12 @@
   ],
   "action": {
     "default_title": "Auto Next Tab: options",
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
   },
   "browser_specific_settings": {
     "gecko": {

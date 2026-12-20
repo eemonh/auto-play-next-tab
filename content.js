@@ -112,11 +112,12 @@
           position: fixed; right: 30px; bottom: 30px; z-index: 2147483647;
           display: flex; align-items: center; gap: 21px;
           padding: 18px 24px; border-radius: 15px;
-          background: rgba(20,20,20,.94); color: #fff;
+          background: rgba(18,23,19,.94); color: #eef2ec;
           font: 21px/1.3 system-ui, sans-serif;
-          box-shadow: 0 6px 27px rgba(0,0,0,.5);
+          border: 1px solid rgba(169,179,168,.25);
+          box-shadow: 0 4px 16px rgba(0,0,0,.4);
         }
-        b { display: inline-block; min-width: 1ch; text-align: center; font-size: 24px; }
+        b { display: inline-block; min-width: 1ch; text-align: center; font-size: 24px; color: #e5b45c; }
         button {
           border: 0; border-radius: 9px; padding: 9px 21px; cursor: pointer;
           background: #e53935; color: #fff; font: inherit; font-weight: 600;

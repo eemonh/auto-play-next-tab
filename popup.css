@@ -1,0 +1,157 @@
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#f6f8f4, #121713);
+  --surface-2: light-dark(#e9eee7, #1a211b);
+  --line: light-dark(#d7ddd4, #2c352d);
+  --line-strong: light-dark(#7f8c80, #5b6b5e);
+  --text: light-dark(#171c17, #eef2ec);
+  --text-2: light-dark(#4d574e, #a9b3a8);
+  --go: light-dark(#227a3b, #7fd694);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  width: 320px;
+  margin: 0;
+  padding: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.p-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+}
+.p-mark {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--go);
+  color: var(--surface);
+}
+.p-mark svg { width: 28px; height: 28px; }
+.p-head:has(#enabled:not(:checked)) .p-mark {
+  background: var(--surface-2);
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.p-title { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.p-title strong { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.p-status { font-size: 11.5px; color: var(--text-2); }
+
+.options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.options:disabled { opacity: 0.45; }
+.options:disabled .name,
+.options:disabled .sw,
+.options:disabled .sw input,
+.options:disabled .p-num input { cursor: default; }
+
+.p-group { margin-top: 16px; }
+.p-group h2 {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.p-row {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+.ico { width: 16px; height: 16px; flex: none; color: var(--text-2); }
+.name { flex: 1; min-width: 0; cursor: pointer; }
+
+.p-num {
+  width: 76px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.p-num.muted { opacity: 0.45; }
+.p-num input {
+  width: 52px;
+  height: 28px;
+  padding: 4px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  appearance: textfield;
+}
+.p-num input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.p-num input:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+.p-num .unit { width: 10px; color: var(--text-2); font-size: 11.5px; }
+
+.sw { position: relative; display: inline-flex; flex: none; cursor: pointer; }
+.sw input {
+  position: absolute;
+  inset: 0;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sw-track {
+  display: block;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.sw-knob {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 2px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.sw:hover .sw-track { border-color: var(--go); }
+.sw input:checked + .sw-track { background: var(--go); border-color: var(--go); }
+.sw input:checked + .sw-track .sw-knob { transform: translateX(16px); background: var(--surface); }
+.sw input:focus-visible + .sw-track { outline: 3px solid var(--go); outline-offset: 3px; }
+
+.p-note { margin-top: 16px; border-top: 1px solid var(--line); }
+.p-note summary {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: 11.5px;
+  list-style: none;
+}
+.p-note summary::-webkit-details-marker { display: none; }
+.p-note summary:hover { color: var(--text); }
+.p-note summary:focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+.p-note summary .chev { margin-inline-start: auto; transition: transform 0.15s ease; }
+.p-note[open] summary .chev { transform: rotate(90deg); }
+.p-note p { margin: 0 0 8px; font-size: 11.5px; line-height: 1.5; color: var(--text-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-track, .sw-knob, .p-note summary .chev { transition: none; }
+}
