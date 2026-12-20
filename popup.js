@@ -6,7 +6,10 @@
     minDuration: 5,
     minDurationEnabled: true,
     rightClickToSkip: false,
+    rightClickFastForward: false,
+    rightClickFastForwardSpeed: 2,
   };
+  const FAST_FORWARD_SPEEDS = [1.5, 2, 3, 4];
   const RANGES = {
     countdownSeconds: [1, 60],
     minDuration: [0, 120],
@@ -15,6 +18,8 @@
   const enabledEl = document.getElementById("enabled");
   const autoFullscreenEl = document.getElementById("autoFullscreen");
   const rightClickToSkipEl = document.getElementById("rightClickToSkip");
+  const rightClickFastForwardEl = document.getElementById("rightClickFastForward");
+  const fastForwardSpeedEl = document.getElementById("rightClickFastForwardSpeed");
   const countdownEl = document.getElementById("countdownSeconds");
   const minDurationEnabledEl = document.getElementById("minDurationEnabled");
   const minDurationEl = document.getElementById("minDuration");
@@ -47,13 +52,28 @@
       ),
       minDurationEnabled: stored.minDurationEnabled !== false,
       rightClickToSkip: stored.rightClickToSkip === true,
+      rightClickFastForward: stored.rightClickFastForward === true,
+      rightClickFastForwardSpeed: normalizeFastForwardSpeed(
+        stored.rightClickFastForwardSpeed
+      ),
     };
+  }
+
+  function normalizeFastForwardSpeed(value) {
+    const speed = Number(value);
+    return FAST_FORWARD_SPEEDS.includes(speed)
+      ? speed
+      : DEFAULTS.rightClickFastForwardSpeed;
   }
 
   function render(settings) {
     enabledEl.checked = settings.enabled;
     autoFullscreenEl.checked = settings.autoFullscreen;
     rightClickToSkipEl.checked = settings.rightClickToSkip;
+    rightClickFastForwardEl.checked = settings.rightClickFastForward;
+    fastForwardSpeedEl.value = String(settings.rightClickFastForwardSpeed);
+    fastForwardSpeedEl.disabled =
+      !settings.enabled || !settings.rightClickFastForward;
     countdownEl.value = settings.countdownSeconds;
     minDurationEl.value = settings.minDuration;
     minDurationEnabledEl.checked = settings.minDurationEnabled;
@@ -75,6 +95,8 @@
       enabled: enabledEl.checked,
       autoFullscreen: autoFullscreenEl.checked,
       rightClickToSkip: rightClickToSkipEl.checked,
+      rightClickFastForward: rightClickFastForwardEl.checked,
+      rightClickFastForwardSpeed: fastForwardSpeedEl.value,
       countdownSeconds: countdownEl.value,
       minDuration: minDurationEl.value,
       minDurationEnabled: minDurationEnabledEl.checked,
@@ -90,6 +112,8 @@
   enabledEl.addEventListener("change", save);
   autoFullscreenEl.addEventListener("change", save);
   rightClickToSkipEl.addEventListener("change", save);
+  rightClickFastForwardEl.addEventListener("change", save);
+  fastForwardSpeedEl.addEventListener("change", save);
   countdownEl.addEventListener("change", save);
   minDurationEnabledEl.addEventListener("change", save);
   minDurationEl.addEventListener("change", save);

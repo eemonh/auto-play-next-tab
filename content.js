@@ -8,7 +8,10 @@
     minDuration: 5,       // ignore tiny clips / GIF-style videos (seconds)
     minDurationEnabled: true,
     rightClickToSkip: false,
+    rightClickFastForward: false,
+    rightClickFastForwardSpeed: 2,
   };
+  const FAST_FORWARD_SPEEDS = [1.5, 2, 3, 4];
   const IS_TOP = window === window.top;
 
   let settings = { ...DEFAULTS };
@@ -32,7 +35,18 @@
       ),
       minDurationEnabled: stored.minDurationEnabled !== false,
       rightClickToSkip: stored.rightClickToSkip === true,
+      rightClickFastForward: stored.rightClickFastForward === true,
+      rightClickFastForwardSpeed: normalizeFastForwardSpeed(
+        stored.rightClickFastForwardSpeed
+      ),
     };
+  }
+
+  function normalizeFastForwardSpeed(value) {
+    const speed = Number(value);
+    return FAST_FORWARD_SPEEDS.includes(speed)
+      ? speed
+      : DEFAULTS.rightClickFastForwardSpeed;
   }
 
   // Load settings and stay in sync with the popup (live, no refresh needed).
@@ -53,11 +67,18 @@
         "countdownSeconds" in changes ||
         "minDuration" in changes ||
         "minDurationEnabled" in changes ||
-        "rightClickToSkip" in changes
+        "rightClickToSkip" in changes ||
+        "rightClickFastForward" in changes ||
+        "rightClickFastForwardSpeed" in changes
       ) {
         refreshSettings();
-        if ("enabled" in changes || "rightClickToSkip" in changes) {
-          lastRightClickAt = 0;
+        if (
+          "enabled" in changes ||
+          "rightClickToSkip" in changes ||
+          "rightClickFastForward" in changes ||
+          "rightClickFastForwardSpeed" in changes
+        ) {
+          cancelRightClickGesture();
         }
         if (changes.autoFullscreen && changes.autoFullscreen.newValue === false) {
           disarmFallback();
@@ -105,12 +126,53 @@
       target.closest("video, .html5-video-player, #movie_player") !== null;
   }
 
+  function videoForTarget(target) {
+    if (!(target instanceof Element)) return null;
+    if (target instanceof HTMLVideoElement) return target;
+
+    const player = target.closest(".html5-video-player, #movie_player");
+    if (!player) return null;
+
+    const area = (video) => {
+      const rect = video.getBoundingClientRect();
+      return rect.width * rect.height;
+    };
+    return [...player.querySelectorAll("video")].sort(
+      (a, b) => area(b) - area(a)
+    )[0] || null;
+  }
+
+  let rightClickHoldTimer = null;
+  let rightClickPress = null;
+  let fastForwardVideo = null;
+  let fastForwardPreviousRate = null;
+
+  function stopRightClickFastForward() {
+    if (!fastForwardVideo) return;
+    fastForwardVideo.playbackRate = fastForwardPreviousRate;
+    fastForwardVideo = null;
+    fastForwardPreviousRate = null;
+  }
+
+  function clearRightClickHoldTimer() {
+    if (rightClickHoldTimer === null) return;
+    clearTimeout(rightClickHoldTimer);
+    rightClickHoldTimer = null;
+  }
+
+  function cancelRightClickGesture() {
+    clearRightClickHoldTimer();
+    rightClickPress = null;
+    lastRightClickAt = 0;
+    stopRightClickFastForward();
+  }
+
   document.addEventListener(
     "contextmenu",
     (event) => {
       if (
         settings.enabled &&
-        settings.rightClickToSkip &&
+        (settings.rightClickToSkip || settings.rightClickFastForward) &&
         event.button === 2 &&
         isVideoTarget(event.target)
       ) {
@@ -123,12 +185,64 @@
   document.addEventListener(
     "mousedown",
     (event) => {
+      if (event.button !== 2) {
+        lastRightClickAt = 0;
+        return;
+      }
+
       if (
         !settings.enabled ||
-        !settings.rightClickToSkip ||
-        event.button !== 2 ||
+        (!settings.rightClickToSkip && !settings.rightClickFastForward) ||
         !isVideoTarget(event.target)
       ) {
+        cancelRightClickGesture();
+        return;
+      }
+
+      const video = videoForTarget(event.target);
+      if (!video) {
+        cancelRightClickGesture();
+        return;
+      }
+
+      clearRightClickHoldTimer();
+      rightClickPress = { video, fastForwardStarted: false };
+      if (settings.rightClickFastForward) {
+        rightClickHoldTimer = setTimeout(() => {
+          rightClickHoldTimer = null;
+          if (
+            !rightClickPress ||
+            !rightClickPress.video.isConnected ||
+            !settings.enabled ||
+            !settings.rightClickFastForward
+          ) return;
+
+          fastForwardVideo = rightClickPress.video;
+          fastForwardPreviousRate = fastForwardVideo.playbackRate;
+          fastForwardVideo.playbackRate = settings.rightClickFastForwardSpeed;
+          rightClickPress.fastForwardStarted = true;
+          lastRightClickAt = 0;
+        }, 250);
+      }
+    },
+    true
+  );
+
+  document.addEventListener(
+    "mouseup",
+    (event) => {
+      if (event.button !== 2 || !rightClickPress) return;
+
+      clearRightClickHoldTimer();
+      const press = rightClickPress;
+      rightClickPress = null;
+      if (press.fastForwardStarted) {
+        stopRightClickFastForward();
+        lastRightClickAt = 0;
+        return;
+      }
+
+      if (!settings.enabled || !settings.rightClickToSkip) {
         lastRightClickAt = 0;
         return;
       }
@@ -143,6 +257,10 @@
     },
     true
   );
+  window.addEventListener("blur", cancelRightClickGesture);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) cancelRightClickGesture();
+  });
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg.type === "play-video") tryPlay(0);

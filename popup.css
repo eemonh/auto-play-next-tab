@@ -56,7 +56,8 @@ body {
 .options:disabled .name,
 .options:disabled .sw,
 .options:disabled .sw input,
-.options:disabled .p-num input { cursor: default; }
+.options:disabled .p-num input,
+.options:disabled .p-select { cursor: default; }
 
 .p-group { margin-top: 16px; }
 .p-group h2 {
@@ -99,8 +100,21 @@ body {
   appearance: textfield;
 }
 .p-num input::-webkit-inner-spin-button { appearance: none; margin: 0; }
-.p-num input:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+.p-num input:focus-visible,
+.p-select:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
 .p-num .unit { width: 10px; color: var(--text-2); font-size: 11.5px; }
+
+.p-select {
+  width: 76px;
+  height: 28px;
+  padding: 4px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+.p-select:disabled { opacity: 0.45; }
 
 .sw { position: relative; display: inline-flex; flex: none; cursor: pointer; }
 .sw input {

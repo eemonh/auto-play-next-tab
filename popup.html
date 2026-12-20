@@ -38,7 +38,25 @@
           <span class="sw-track"><span class="sw-knob"></span></span>
         </label>
       </div>
-      <p class="p-help">The browser context menu is disabled over videos while this is on.</p>
+      <div class="p-row">
+        <svg class="ico" aria-hidden="true"><use href="#i-mouse" /></svg>
+        <label class="name" for="rightClickFastForward" id="label-rightClickFastForward">Hold right-click to fast-forward</label>
+        <label class="sw">
+          <input type="checkbox" id="rightClickFastForward" aria-labelledby="label-rightClickFastForward" />
+          <span class="sw-track"><span class="sw-knob"></span></span>
+        </label>
+      </div>
+      <div class="p-row">
+        <svg class="ico" aria-hidden="true"><use href="#i-timer" /></svg>
+        <label class="name" for="rightClickFastForwardSpeed">Fast-forward speed</label>
+        <select id="rightClickFastForwardSpeed" class="p-select">
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+          <option value="3">3x</option>
+          <option value="4">4x</option>
+        </select>
+      </div>
+      <p class="p-help">Hold plays at the selected speed; release restores the previous speed. The browser context menu is disabled over videos while either option is on.</p>
     </section>
 
     <section class="p-group">
