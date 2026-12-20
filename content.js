@@ -2,14 +2,17 @@
   if (globalThis.__autoNextTabLoaded) return;
   globalThis.__autoNextTabLoaded = true;
   const DEFAULTS = {
+    enabled: true,
     autoFullscreen: true,
     countdownSeconds: 5,  // grace period before the tab closes
     minDuration: 5,       // ignore tiny clips / GIF-style videos (seconds)
     minDurationEnabled: true,
+    rightClickToSkip: false,
   };
   const IS_TOP = window === window.top;
 
   let settings = { ...DEFAULTS };
+  let lastRightClickAt = 0;
 
   function clampNumber(value, min, max, fallback) {
     const n = Number(value);
@@ -19,6 +22,7 @@
 
   function applySettings(stored) {
     settings = {
+      enabled: stored.enabled !== false,
       autoFullscreen: stored.autoFullscreen !== false,
       countdownSeconds: clampNumber(
         stored.countdownSeconds, 1, 60, DEFAULTS.countdownSeconds
@@ -27,6 +31,7 @@
         stored.minDuration, 0, 120, DEFAULTS.minDuration
       ),
       minDurationEnabled: stored.minDurationEnabled !== false,
+      rightClickToSkip: stored.rightClickToSkip === true,
     };
   }
 
@@ -43,12 +48,17 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== "local") return;
       if (
+        "enabled" in changes ||
         "autoFullscreen" in changes ||
         "countdownSeconds" in changes ||
         "minDuration" in changes ||
-        "minDurationEnabled" in changes
+        "minDurationEnabled" in changes ||
+        "rightClickToSkip" in changes
       ) {
         refreshSettings();
+        if ("enabled" in changes || "rightClickToSkip" in changes) {
+          lastRightClickAt = 0;
+        }
         if (changes.autoFullscreen && changes.autoFullscreen.newValue === false) {
           disarmFallback();
           clearPseudoFullscreen();
@@ -86,6 +96,50 @@
       ) return;
       if (document.querySelector(".html5-video-player.ad-showing")) return; // YouTube ads
       send({ type: "video-ended" });
+    },
+    true
+  );
+
+  function isVideoTarget(target) {
+    return target instanceof Element &&
+      target.closest("video, .html5-video-player, #movie_player") !== null;
+  }
+
+  document.addEventListener(
+    "contextmenu",
+    (event) => {
+      if (
+        settings.enabled &&
+        settings.rightClickToSkip &&
+        event.button === 2 &&
+        isVideoTarget(event.target)
+      ) {
+        event.preventDefault();
+      }
+    },
+    true
+  );
+
+  document.addEventListener(
+    "mousedown",
+    (event) => {
+      if (
+        !settings.enabled ||
+        !settings.rightClickToSkip ||
+        event.button !== 2 ||
+        !isVideoTarget(event.target)
+      ) {
+        lastRightClickAt = 0;
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastRightClickAt <= 500) {
+        lastRightClickAt = 0;
+        send({ type: "skip-to-next" });
+      } else {
+        lastRightClickAt = now;
+      }
     },
     true
   );

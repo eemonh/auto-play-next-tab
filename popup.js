@@ -5,6 +5,7 @@
     countdownSeconds: 5,
     minDuration: 5,
     minDurationEnabled: true,
+    rightClickToSkip: false,
   };
   const RANGES = {
     countdownSeconds: [1, 60],
@@ -13,6 +14,7 @@
 
   const enabledEl = document.getElementById("enabled");
   const autoFullscreenEl = document.getElementById("autoFullscreen");
+  const rightClickToSkipEl = document.getElementById("rightClickToSkip");
   const countdownEl = document.getElementById("countdownSeconds");
   const minDurationEnabledEl = document.getElementById("minDurationEnabled");
   const minDurationEl = document.getElementById("minDuration");
@@ -44,12 +46,14 @@
         DEFAULTS.minDuration
       ),
       minDurationEnabled: stored.minDurationEnabled !== false,
+      rightClickToSkip: stored.rightClickToSkip === true,
     };
   }
 
   function render(settings) {
     enabledEl.checked = settings.enabled;
     autoFullscreenEl.checked = settings.autoFullscreen;
+    rightClickToSkipEl.checked = settings.rightClickToSkip;
     countdownEl.value = settings.countdownSeconds;
     minDurationEl.value = settings.minDuration;
     minDurationEnabledEl.checked = settings.minDurationEnabled;
@@ -70,6 +74,7 @@
     const settings = normalize({
       enabled: enabledEl.checked,
       autoFullscreen: autoFullscreenEl.checked,
+      rightClickToSkip: rightClickToSkipEl.checked,
       countdownSeconds: countdownEl.value,
       minDuration: minDurationEl.value,
       minDurationEnabled: minDurationEnabledEl.checked,
@@ -84,6 +89,7 @@
 
   enabledEl.addEventListener("change", save);
   autoFullscreenEl.addEventListener("change", save);
+  rightClickToSkipEl.addEventListener("change", save);
   countdownEl.addEventListener("change", save);
   minDurationEnabledEl.addEventListener("change", save);
   minDurationEl.addEventListener("change", save);

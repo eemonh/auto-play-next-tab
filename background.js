@@ -62,7 +62,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (!sender.tab) return;
   if (msg.type === "video-ended") startCountdown(sender.tab);
-  else if (msg.type === "countdown-done") {
+  else if (msg.type === "countdown-done" || msg.type === "skip-to-next") {
     switchAndClose(sender.tab).catch((e) =>
       console.error("Auto Next Tab: switch failed", e)
     );
